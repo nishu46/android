@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Shale-Namma Pride | ಶಾಲೆ-ನಮ್ಮ ಹೆಮ್ಮೆ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #f0f0f0; display: flex; justify-content: center; font-family: 'Noto Sans', sans-serif; }
+  #app { width: 100%; max-width: 420px; min-height: 100vh; background: #FFF8F0; position: relative; overflow: hidden; }
+  button { font-family: inherit; cursor: pointer; }
+  textarea { font-family: inherit; }
+  .screen { padding: 16px 16px 80px; overflow-y: auto; height: calc(100vh - 96px); }
+  .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 420px; background: white; border-top: 1px solid #EEE; display: flex; z-index: 100; box-shadow: 0 -2px 12px rgba(0,0,0,0.08); }
+  .nav-btn { flex: 1; padding: 10px 0 12px; border: none; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .nav-icon { font-size: 20px; transition: filter 0.2s; }
+  .nav-label { font-size: 9px; font-weight: 400; color: #6B7280; }
+  .nav-btn.active .nav-icon { filter: none !important; opacity: 1 !important; }
+  .nav-btn.active .nav-label { font-weight: 700; color: #FF6B35; }
+  .dot { width: 4px; height: 4px; border-radius: 50%; background: #FF6B35; display: none; }
+  .nav-btn.active .dot { display: block; }
+  .card { background: white; border-radius: 14px; border: 1px solid #EEE; overflow: hidden; margin-bottom: 12px; }
+  .pill { display: inline-flex; align-items: center; gap: 4px; border-radius: 20px; padding: 4px 12px; font-size: 11px; font-weight: 600; }
+  .toggle { width: 44px; height: 24px; border-radius: 12px; background: #CCC; cursor: pointer; position: relative; transition: background 0.2s; border: none; flex-shrink: 0; }
+  .toggle.on { background: #2E8B57; }
+  .toggle::after { content: ''; width: 18px; height: 18px; border-radius: 50%; background: white; position: absolute; top: 3px; left: 3px; transition: left 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+  .toggle.on::after { left: 23px; }
+  textarea:focus, input:focus { outline: 2px solid #FF6B35; outline-offset: 1px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Status bar -->
+  <div id="statusBar" style="background:#FF6B35;padding:8px 16px 4px;display:flex;justify-content:space-between;align-items:center;">
+    <span style="color:white;font-size:11px;opacity:0.9" id="clock">9:41 AM</span>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button id="langToggle" onclick="toggleLang()" style="background:rgba(255,255,255,0.25);color:white;border:none;border-radius:10px;padding:3px 10px;font-size:11px;font-weight:700;">ಕನ್ನಡ</button>
+      <span style="color:white;font-size:13px;">📶 🔋</span>
+    </div>
+  </div>
+  <!-- Header -->
+  <div style="background:#FF6B35;padding:8px 16px 14px;display:flex;align-items:center;gap:10px;">
+    <button id="backBtn" onclick="goHome()" style="display:none;background:rgba(255,255,255,0.2);border:none;border-radius:8px;color:white;font-size:16px;padding:4px 10px;">←</button>
+    <div>
+      <div id="headerTitle" style="color:white;font-weight:700;font-size:15px;">Shale-Namma Pride</div>
+      <div style="color:rgba(255,255,255,0.8);font-size:11px;">Govt. Higher Primary School, Bengaluru</div>
+    </div>
+  </div>
+
+  <!-- Screens -->
+  <div id="screen-home" class="screen"></div>
+  <div id="screen-meals" class="screen" style="display:none;"></div>
+  <div id="screen-facilities" class="screen" style="display:none;"></div>
+  <div id="screen-stars" class="screen" style="display:none;"></div>
+  <div id="screen-feedback" class="screen" style="display:none;"></div>
+
+  <!-- Bottom nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="showScreen('home')">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label" data-key="home">Home</span>
+      <span class="dot"></span>
+    </button>
+    <button class="nav-btn" id="nav-meals" onclick="showScreen('meals')">
+      <span class="nav-icon" style="filter:grayscale(1);opacity:0.5">🍱</span>
+      <span class="nav-label" data-key="meals">Meals</span>
+      <span class="dot"></span>
+    </button>
+    <button class="nav-btn" id="nav-facilities" onclick="showScreen('facilities')">
+      <span class="nav-icon" style="filter:grayscale(1);opacity:0.5">🏫</span>
+      <span class="nav-label" data-key="facilities">Facilities</span>
+      <span class="dot"></span>
+    </button>
+    <button class="nav-btn" id="nav-stars" onclick="showScreen('stars')">
+      <span class="nav-icon" style="filter:grayscale(1);opacity:0.5">⭐</span>
+      <span class="nav-label" data-key="stars">Stars</span>
+      <span class="dot"></span>
+    </button>
+    <button class="nav-btn" id="nav-feedback" onclick="showScreen('feedback')">
+      <span class="nav-icon" style="filter:grayscale(1);opacity:0.5">💬</span>
+      <span class="nav-label" data-key="feedback">Feedback</span>
+      <span class="dot"></span>
+    </button>
+  </nav>
+</div>
+
+<script>
+const T = {
+  en: {
+    appName:"Shale-Namma Pride", tagline:"Our School, Our Pride",
+    home:"Home", meals:"Meals", facilities:"Facilities", stars:"Stars", feedback:"Feedback",
+    todayMeal:"Today's Meal", mealDesc:"Mid-day meal served to 312 students",
+    viewAll:"View All", facilityTour:"Facility Tour", facilityDesc:"Explore our labs, library & more",
+    studentStars:"Student Stars", starsDesc:"Celebrating our achievers",
+    sendFeedback:"Send Feedback", feedbackDesc:"Your voice matters",
+    menuToday:"Menu Today", anonymous:"Send Anonymously",
+    submit:"Submit Feedback", placeholder:"Share your thoughts, suggestions or concerns...",
+    successMsg:"Thank you! Your feedback has been received.",
+    langBtn:"ಕನ್ನಡ", category:"Category", message:"Your Message",
+    nextUpdate:"Daily meal update posted. Next update tomorrow.",
+    inspection:"Last inspection: May 1, 2026", nominate:"Nominate a Student Star",
+    nominateDesc:"Contact the headmaster to nominate a student for next week!",
+    notice:"Notice Board", sdmc:"All feedback is reviewed by the SDMC committee monthly.",
+    identityOn:"Your identity will not be shared.", identityOff:"Your identity will be shared.",
+    another:"Submit Another", students:"Students", teachers:"Teachers", fac:"Facilities",
+    verified:"✓ Verified Good", tapHint:"Tap any facility to mark it as verified.",
+    cal:"650 kcal", protein:"18g protein", fed:"Students Fed Today", att:"Attendance Rate",
+  },
+  kn: {
+    appName:"ಶಾಲೆ-ನಮ್ಮ ಹೆಮ್ಮೆ", tagline:"ನಮ್ಮ ಶಾಲೆ, ನಮ್ಮ ಹೆಮ್ಮೆ",
+    home:"ಮನೆ", meals:"ಊಟ", facilities:"ಸೌಲಭ್ಯ", stars:"ತಾರೆ", feedback:"ಪ್ರತಿಕ್ರಿಯೆ",
+    todayMeal:"ಇಂದಿನ ಊಟ", mealDesc:"312 ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ಊಟ",
+    viewAll:"ನೋಡಿ", facilityTour:"ಸೌಲಭ್ಯ ಪ್ರವಾಸ", facilityDesc:"ಪ್ರಯೋಗಾಲಯ ಅನ್ವೇಷಿಸಿ",
+    studentStars:"ವಿದ್ಯಾರ್ಥಿ ತಾರೆಗಳು", starsDesc:"ನಮ್ಮ ಸಾಧಕರನ್ನು ಸ್ಮರಿಸುತ್ತೇವೆ",
+    sendFeedback:"ಪ್ರತಿಕ್ರಿಯೆ ಕಳುಹಿಸಿ", feedbackDesc:"ನಿಮ್ಮ ಧ್ವನಿ ಮುಖ್ಯ",
+    menuToday:"ಇಂದಿನ ಮೆನು", anonymous:"ಅನಾಮಧೇಯವಾಗಿ ಕಳುಹಿಸಿ",
+    submit:"ಸಲ್ಲಿಸಿ", placeholder:"ನಿಮ್ಮ ಆಲೋಚನೆಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಿ...",
+    successMsg:"ಧನ್ಯವಾದಗಳು! ನಿಮ್ಮ ಪ್ರತಿಕ್ರಿಯೆ ಸ್ವೀಕರಿಸಲಾಗಿದೆ.",
+    langBtn:"English", category:"ವರ್ಗ", message:"ನಿಮ್ಮ ಸಂದೇಶ",
+    nextUpdate:"ದೈನಂದಿನ ಊಟ ನವೀಕರಿಸಲಾಗಿದೆ. ಮುಂದಿನ ನವೀಕರಣ ನಾಳೆ.",
+    inspection:"ಕೊನೆಯ ತಪಾಸಣೆ: ಮೇ 1, 2026", nominate:"ವಿದ್ಯಾರ್ಥಿ ತಾರೆ ನಾಮನಿರ್ದೇಶಿಸಿ",
+    nominateDesc:"ಮುಂದಿನ ವಾರದ ತಾರೆಗಾಗಿ ಪ್ರಧಾನ ಶಿಕ್ಷಕರನ್ನು ಸಂಪರ್ಕಿಸಿ!",
+    notice:"ಸೂಚನಾ ಫಲಕ", sdmc:"ಎಲ್ಲಾ ಪ್ರತಿಕ್ರಿಯೆಗಳನ್ನು SDMC ಸಮಿತಿ ಪ್ರತಿ ತಿಂಗಳು ಪರಿಶೀಲಿಸುತ್ತದೆ.",
+    identityOn:"ನಿಮ್ಮ ಗುರುತು ಹಂಚಿಕೊಳ್ಳಲಾಗುವುದಿಲ್ಲ.", identityOff:"ನಿಮ್ಮ ಗುರುತು ಹಂಚಿಕೊಳ್ಳಲಾಗುತ್ತದೆ.",
+    another:"ಮತ್ತೊಮ್ಮೆ ಸಲ್ಲಿಸಿ", students:"ವಿದ್ಯಾರ್ಥಿಗಳು", teachers:"ಶಿಕ್ಷಕರು", fac:"ಸೌಲಭ್ಯಗಳು",
+    verified:"✓ ಪರಿಶೀಲಿಸಲಾಗಿದೆ", tapHint:"ಯಾವುದೇ ಸೌಲಭ್ಯವನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ.",
+    cal:"650 kcal", protein:"18g ಪ್ರೋಟೀನ್", fed:"ಇಂದು ಊಟ ಬಡಿಸಿದ ವಿದ್ಯಾರ್ಥಿಗಳು", att:"ಹಾಜರಾತಿ ದರ",
+  }
+};
+
+const mealItems = {
+  en: ["Rice & Sambar","Vegetable Curry","Papad","Banana","Buttermilk"],
+  kn: ["ಅನ್ನ & ಸಾಂಬಾರ್","ತರಕಾರಿ ಕರ್ರಿ","ಪಾಪಡ","ಬಾಳೆಹಣ್ಣು","ಮಜ್ಜಿಗೆ"]
+};
+const mealEmojis = ["🍚","🥘","🫓","🍌","🥛"];
+
+const facilities = [
+  {emoji:"🔬", nameEn:"Science Lab", nameKn:"ವಿಜ್ಞಾನ ಪ್ರಯೋಗಾಲಯ", descEn:"Equipped with microscopes & models", descKn:"ಮೈಕ್ರೋಸ್ಕೋಪ್ & ಮಾದರಿಗಳು", color:"#E8F5E9", accent:"#2E8B57"},
+  {emoji:"💻", nameEn:"Smart Classroom", nameKn:"ಸ್ಮಾರ್ಟ್ ತರಗತಿ", descEn:"Projectors & digital boards", descKn:"ಪ್ರೊಜೆಕ್ಟರ್ & ಡಿಜಿಟಲ್ ಬೋರ್ಡ್", color:"#E3F2FD", accent:"#1565C0"},
+  {emoji:"📚", nameEn:"Library", nameKn:"ಗ್ರಂಥಾಲಯ", descEn:"2000+ books in Kannada & English", descKn:"2000+ ಪುಸ್ತಕಗಳು", color:"#FFF3E0", accent:"#F4A300"},
+  {emoji:"⚽", nameEn:"Sports Ground", nameKn:"ಕ್ರೀಡಾಂಗಣ", descEn:"Football, cricket & kabaddi", descKn:"ಫುಟ್ಬಾಲ್, ಕ್ರಿಕೆಟ್ & ಕಬಡ್ಡಿ", color:"#FCE4EC", accent:"#C62828"},
+  {emoji:"🚿", nameEn:"Clean Toilets", nameKn:"ಶೌಚಾಲಯ", descEn:"Separate for boys & girls", descKn:"ಹುಡುಗರು & ಹುಡುಗಿಯರಿಗೆ", color:"#E0F7FA", accent:"#00838F"},
+  {emoji:"🖥️", nameEn:"Computer Lab", nameKn:"ಕಂಪ್ಯೂಟರ್ ಲ್ಯಾಬ್", descEn:"30 computers with internet", descKn:"ಇಂಟರ್ನೆಟ್ ಸಹಿತ 30 ಕಂಪ್ಯೂಟರ್", color:"#EDE7F6", accent:"#6A1B9A"},
+];
+
+const stars = [
+  {emoji:"⭐", icon:"🏆", nameEn:"Kavya Nayak", nameKn:"ಕಾವ್ಯ ನಾಯಕ", gradeEn:"Grade 7", gradeKn:"7ನೇ ತರಗತಿ", achEn:"Student of the Week", achKn:"ವಾರದ ವಿದ್ಯಾರ್ಥಿ", color:"#FFF8E1", border:"#F4A300"},
+  {emoji:"🏏", icon:"🥇", nameEn:"Raju Gowda", nameKn:"ರಾಜು ಗೌಡ", gradeEn:"Grade 9", gradeKn:"9ನೇ ತರಗತಿ", achEn:"Cricket Champion", achKn:"ಕ್ರಿಕೆಟ್ ಚಾಂಪಿಯನ್", color:"#E8F5E9", border:"#2E8B57"},
+  {emoji:"🔬", icon:"🎖️", nameEn:"Meena Patil", nameKn:"ಮೀನಾ ಪಾಟೀಲ್", gradeEn:"Grade 8", gradeKn:"8ನೇ ತರಗತಿ", achEn:"Science Project Winner", achKn:"ವಿಜ್ಞಾನ ಯೋಜನೆ ವಿಜೇತ", color:"#E3F2FD", border:"#1565C0"},
+  {emoji:"🎨", icon:"🏅", nameEn:"Arjun Kumar", nameKn:"ಅರ್ಜುನ್ ಕುಮಾರ್", gradeEn:"Grade 6", gradeKn:"6ನೇ ತರಗತಿ", achEn:"Drawing Competition Winner", achKn:"ಚಿತ್ರಕಲೆ ಸ್ಪರ್ಧೆ ವಿಜೇತ", color:"#FCE4EC", border:"#C62828"},
+];
+
+const categories = [
+  {id:"general", labelEn:"General", labelKn:"ಸಾಮಾನ್ಯ", emoji:"💬"},
+  {id:"meals", labelEn:"Meals", labelKn:"ಊಟ", emoji:"🍱"},
+  {id:"facilities", labelEn:"Facilities", labelKn:"ಸೌಲಭ್ಯ", emoji:"🏫"},
+  {id:"safety", labelEn:"Safety", labelKn:"ಸುರಕ್ಷತೆ", emoji:"🛡️"},
+];
+
+let lang = "en";
+let currentScreen = "home";
+let verifiedFacilities = new Set();
+let feedbackText = "";
+let isAnon = true;
+let selectedCategory = "general";
+
+function t(key) { return T[lang][key] || key; }
+
+function toggleLang() {
+  lang = lang === "en" ? "kn" : "en";
+  document.getElementById("langToggle").textContent = T[lang].langBtn;
+  document.getElementById("headerTitle").textContent = t("appName");
+  document.querySelectorAll("[data-key]").forEach(el => { el.textContent = t(el.dataset.key); });
+  renderAll();
+}
+
+function goHome() { showScreen("home"); }
+
+function showScreen(name) {
+  document.querySelectorAll(".screen").forEach(s => s.style.display = "none");
+  document.getElementById("screen-" + name).style.display = "block";
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    b.classList.remove("active");
+    b.querySelector(".nav-icon").style.filter = "grayscale(1)";
+    b.querySelector(".nav-icon").style.opacity = "0.5";
+  });
+  const nb = document.getElementById("nav-" + name);
+  if (nb) { nb.classList.add("active"); nb.querySelector(".nav-icon").style.filter = ""; nb.querySelector(".nav-icon").style.opacity = "1"; }
+  document.getElementById("backBtn").style.display = name === "home" ? "none" : "block";
+  document.getElementById("headerTitle").textContent = t("appName");
+  currentScreen = name;
+  render(name);
+}
+
+function render(name) {
+  const el = document.getElementById("screen-" + name);
+  if (name === "home") el.innerHTML = homeHTML();
+  else if (name === "meals") el.innerHTML = mealsHTML();
+  else if (name === "facilities") el.innerHTML = facilitiesHTML();
+  else if (name === "stars") el.innerHTML = starsHTML();
+  else if (name === "feedback") el.innerHTML = feedbackHTML();
+}
+
+function renderAll() { ["home","meals","facilities","stars","feedback"].forEach(render); }
+
+function homeHTML() {
+  const items = mealItems[lang].join(" • ");
+  const notices = ["Annual Sports Day - May 15, 2026", "Parent-Teacher Meeting - May 20, 2026", "Science Exhibition - June 1, 2026"];
+  return `
+  <div style="padding:0 0 80px">
+    <div style="background:linear-gradient(135deg,#FF6B35 0%,#F4A300 50%,#2E8B57 100%);padding:32px 20px 28px;text-align:center;position:relative;overflow:hidden">
+      <div style="position:absolute;top:0;left:0;right:0;bottom:0;opacity:0.08;background-image:radial-gradient(circle,white 1px,transparent 1px);background-size:30px 30px"></div>
+      <div style="font-size:52px;margin-bottom:8px">🏫</div>
+      <h1 style="color:white;font-size:22px;font-weight:700;margin:0 0 4px;font-family:'Noto Sans Kannada',sans-serif">${t("appName")}</h1>
+      <p style="color:rgba(255,255,255,0.9);font-size:13px;margin:0">${t("tagline")}</p>
+      <div style="display:flex;justify-content:center;gap:28px;margin-top:16px">
+        ${[["312",t("students")],["18",t("teachers")],["6",t("fac")]].map(([n,l])=>`<div style="text-align:center"><div style="color:white;font-size:20px;font-weight:700">${n}</div><div style="color:rgba(255,255,255,0.8);font-size:11px">${l}</div></div>`).join("")}
+      </div>
+    </div>
+    <div style="margin:16px 16px 8px">
+      <div style="background:#FFF3E0;border:1px solid #FFE0B2;border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px">
+        <div style="font-size:28px">🍱</div>
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:13px;color:#E65100">${t("todayMeal")}</div>
+          <div style="font-size:11px;color:#BF360C;margin-top:2px">${items}</div>
+        </div>
+        <button onclick="showScreen('meals')" style="background:#FF6B35;color:white;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600">${t("viewAll")}</button>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:8px 16px">
+      ${[
+        {screen:"meals",icon:"🍱",label:t("todayMeal"),sub:t("mealDesc"),color:"#FF6B35"},
+        {screen:"facilities",icon:"🏫",label:t("facilityTour"),sub:t("facilityDesc"),color:"#1565C0"},
+        {screen:"stars",icon:"⭐",label:t("studentStars"),sub:t("starsDesc"),color:"#F4A300"},
+        {screen:"feedback",icon:"💬",label:t("sendFeedback"),sub:t("feedbackDesc"),color:"#2E8B57"},
+      ].map(u=>`
+        <button onclick="showScreen('${u.screen}')" style="background:white;border:1.5px solid ${u.color}20;border-radius:14px;padding:20px 16px;text-align:left;box-shadow:0 2px 8px rgba(0,0,0,0.06)">
+          <div style="font-size:32px;margin-bottom:8px">${u.icon}</div>
+          <div style="font-weight:700;font-size:13px;color:#1A1A2E">${u.label}</div>
+          <div style="font-size:11px;color:#6B7280;margin-top:4px;line-height:1.4">${u.sub}</div>
+          <div style="margin-top:10px;display:inline-block;background:${u.color};color:white;border-radius:6px;padding:3px 10px;font-size:11px;font-weight:600">Open →</div>
+        </button>`).join("")}
+    </div>
+    <div style="margin:8px 16px;background:#E8F5E9;border:1px solid #C8E6C9;border-radius:12px;padding:12px 16px">
+      <div style="font-weight:700;font-size:13px;color:#1B5E20;margin-bottom:8px">📌 ${t("notice")}</div>
+      ${notices.map(n=>`<div style="font-size:12px;color:#2E7D32;padding:4px 0;border-bottom:1px solid #C8E6C920">• ${n}</div>`).join("")}
+    </div>
+  </div>`;
+}
+
+function mealsHTML() {
+  const items = mealItems[lang];
+  return `
+  <h2 style="font-size:18px;font-weight:700;color:#1A1A2E;margin:0 0 16px">🍱 ${t("todayMeal")}</h2>
+  <div style="background:linear-gradient(135deg,#FF6B35,#F4A300);border-radius:16px;padding:24px;text-align:center;margin-bottom:16px">
+    <div style="font-size:80px">🍛</div>
+    <div style="color:white;font-weight:700;font-size:16px;margin-top:8px">${t("menuToday")}</div>
+    <div style="color:rgba(255,255,255,0.85);font-size:12px;margin-top:4px">May 5, 2026</div>
+    <div style="display:flex;justify-content:center;gap:16px;margin-top:12px">
+      <div style="background:rgba(255,255,255,0.2);border-radius:8px;padding:6px 14px;color:white;font-size:12px">🔥 ${t("cal")}</div>
+      <div style="background:rgba(255,255,255,0.2);border-radius:8px;padding:6px 14px;color:white;font-size:12px">💪 ${t("protein")}</div>
+    </div>
+  </div>
+  <div style="background:white;border-radius:14px;border:1px solid #EEE;overflow:hidden;margin-bottom:16px">
+    ${items.map((item,i)=>`
+    <div style="display:flex;align-items:center;padding:14px 16px;${i<items.length-1?"border-bottom:1px solid #F5F5F5":""}">
+      <div style="width:32px;height:32px;border-radius:8px;background:#FFF3E0;display:flex;align-items:center;justify-content:center;margin-right:12px;font-size:16px">${mealEmojis[i]}</div>
+      <span style="font-size:14px;color:#1A1A2E;font-weight:500">${item}</span>
+      <div style="margin-left:auto;width:8px;height:8px;border-radius:50%;background:#4CAF50"></div>
+    </div>`).join("")}
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <div style="background:#E8F5E9;border-radius:12px;padding:14px 16px;text-align:center">
+      <div style="font-size:28px;font-weight:700;color:#2E8B57">312</div>
+      <div style="font-size:12px;color:#388E3C">${t("fed")}</div>
+    </div>
+    <div style="background:#E3F2FD;border-radius:12px;padding:14px 16px;text-align:center">
+      <div style="font-size:28px;font-weight:700;color:#1565C0">100%</div>
+      <div style="font-size:12px;color:#1976D2">${t("att")}</div>
+    </div>
+  </div>
+  <div style="margin-top:12px;background:#E8F5E9;border-radius:10px;padding:10px 14px;font-size:12px;color:#2E7D32;display:flex;align-items:center;gap:8px">
+    <span>✅</span> ${t("nextUpdate")}
+  </div>`;
+}
+
+function facilitiesHTML() {
+  return `
+  <h2 style="font-size:18px;font-weight:700;color:#1A1A2E;margin:0 0 16px">🏫 ${t("facilityTour")}</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    ${facilities.map((f,i)=>{
+      const verified = verifiedFacilities.has(i);
+      const name = lang==="kn" ? f.nameKn : f.nameEn;
+      const desc = lang==="kn" ? f.descKn : f.descEn;
+      return `
+      <button onclick="toggleFacility(${i})" style="background:${verified?f.color:"white"};border:2px solid ${verified?f.accent:"#EEE"};border-radius:14px;padding:18px 14px;text-align:left;transition:all 0.2s">
+        <div style="font-size:36px;margin-bottom:8px">${f.emoji}</div>
+        <div style="font-weight:700;font-size:13px;color:#1A1A2E">${name}</div>
+        <div style="font-size:11px;color:#6B7280;margin-top:4px;line-height:1.4">${desc}</div>
+        ${verified?`<div style="margin-top:10px;background:${f.accent};color:white;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600;display:inline-block">${t("verified")}</div>`:""}
+      </button>`;
+    }).join("")}
+  </div>
+  <div style="margin-top:16px;background:#E3F2FD;border-radius:12px;padding:12px 14px;font-size:12px;color:#0D47A1">
+    💡 ${t("tapHint")} ${t("inspection")}
+  </div>`;
+}
+
+function toggleFacility(i) {
+  if (verifiedFacilities.has(i)) verifiedFacilities.delete(i);
+  else verifiedFacilities.add(i);
+  render("facilities");
+}
+
+function starsHTML() {
+  return `
+  <h2 style="font-size:18px;font-weight:700;color:#1A1A2E;margin:0 0 4px">⭐ ${t("studentStars")}</h2>
+  <p style="font-size:13px;color:#6B7280;margin:0 0 16px">Celebrating our week's champions!</p>
+  ${stars.map(s=>`
+  <div style="background:${s.color};border:1.5px solid ${s.border}40;border-radius:14px;padding:16px;margin-bottom:12px;display:flex;align-items:center;gap:14px">
+    <div style="width:56px;height:56px;border-radius:50%;background:${s.border};display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0">${s.emoji}</div>
+    <div style="flex:1">
+      <div style="font-weight:700;font-size:15px;color:#1A1A2E">${lang==="kn"?s.nameKn:s.nameEn}</div>
+      <div style="font-size:12px;color:#6B7280;margin-top:2px">${lang==="kn"?s.gradeKn:s.gradeEn}</div>
+      <div style="margin-top:6px;display:inline-flex;align-items:center;gap:4px;background:${s.border};color:white;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600">${s.icon} ${lang==="kn"?s.achKn:s.achEn}</div>
+    </div>
+  </div>`).join("")}
+  <div style="background:#FFF3E0;border-radius:12px;padding:14px 16px;margin-top:8px;text-align:center">
+    <div style="font-size:24px;margin-bottom:6px">🌟</div>
+    <div style="font-weight:600;font-size:13px;color:#E65100">${t("nominate")}</div>
+    <div style="font-size:12px;color:#BF360C;margin-top:4px">${t("nominateDesc")}</div>
+  </div>`;
+}
+
+function feedbackHTML(submitted=false) {
+  if (submitted) return `
+  <div style="padding:60px 24px;text-align:center">
+    <div style="font-size:72px;margin-bottom:16px">🙏</div>
+    <h3 style="font-weight:700;font-size:20px;color:#2E8B57;margin:0 0 8px">${t("successMsg")}</h3>
+    <p style="font-size:14px;color:#6B7280">Your feedback helps improve our school.</p>
+    <button onclick="resetFeedback()" style="margin-top:20px;background:#2E8B57;color:white;border:none;border-radius:12px;padding:12px 28px;font-size:14px;font-weight:600">${t("another")}</button>
+  </div>`;
+
+  return `
+  <h2 style="font-size:18px;font-weight:700;color:#1A1A2E;margin:0 0 4px">💬 ${t("sendFeedback")}</h2>
+  <p style="font-size:13px;color:#6B7280;margin:0 0 20px">${t("feedbackDesc")}</p>
+  <div style="margin-bottom:16px">
+    <div style="font-size:13px;font-weight:600;color:#1A1A2E;margin-bottom:8px">${t("category")}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${categories.map(c=>`
+      <button onclick="setCategory('${c.id}')" style="background:${selectedCategory===c.id?"#2E8B57":"white"};color:${selectedCategory===c.id?"white":"#1A1A2E"};border:1.5px solid ${selectedCategory===c.id?"#2E8B57":"#DDD"};border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:4px">
+        ${c.emoji} ${lang==="kn"?c.labelKn:c.labelEn}
+      </button>`).join("")}
+    </div>
+  </div>
+  <div style="margin-bottom:16px">
+    <div style="font-size:13px;font-weight:600;color:#1A1A2E;margin-bottom:8px">${t("message")}</div>
+    <textarea id="fbText" oninput="feedbackText=this.value;updateSubmitBtn()" placeholder="${t("placeholder")}"
+      style="width:100%;min-height:130px;border:1.5px solid #DDD;border-radius:12px;padding:12px 14px;font-size:14px;resize:vertical">${feedbackText}</textarea>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;background:#F5F5F5;border-radius:12px;padding:12px 14px">
+    <button class="toggle${isAnon?" on":""}" id="anonToggle" onclick="toggleAnon()"></button>
+    <div>
+      <div style="font-size:13px;font-weight:600;color:#1A1A2E">${t("anonymous")}</div>
+      <div style="font-size:11px;color:#6B7280" id="anonDesc">${isAnon?t("identityOn"):t("identityOff")}</div>
+    </div>
+  </div>
+  <button id="submitBtn" onclick="submitFeedback()" style="width:100%;background:${feedbackText.trim()?"#2E8B57":"#CCC"};color:white;border:none;border-radius:14px;padding:16px;font-size:15px;font-weight:700">
+    ${t("submit")} →
+  </button>
+  <div style="margin-top:16px;background:#E3F2FD;border-radius:10px;padding:10px 14px;font-size:12px;color:#1565C0">
+    🔒 ${t("sdmc")}
+  </div>`;
+}
+
+function setCategory(id) { selectedCategory = id; render("feedback"); }
+function toggleAnon() { isAnon = !isAnon; render("feedback"); }
+function updateSubmitBtn() {
+  const btn = document.getElementById("submitBtn");
+  if (btn) btn.style.background = feedbackText.trim() ? "#2E8B57" : "#CCC";
+}
+function submitFeedback() {
+  if (!feedbackText.trim()) return;
+  document.getElementById("screen-feedback").innerHTML = feedbackHTML(true);
+}
+function resetFeedback() { feedbackText = ""; render("feedback"); }
+
+// Clock
+function updateClock() {
+  const now = new Date();
+  let h = now.getHours(), m = now.getMinutes();
+  const ampm = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  document.getElementById("clock").textContent = `${h}:${m.toString().padStart(2,"0")} ${ampm}`;
+}
+setInterval(updateClock, 60000);
+updateClock();
+
+// Init
+showScreen("home");
+</script>
+</body>
+</html>
